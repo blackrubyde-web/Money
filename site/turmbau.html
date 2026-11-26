@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Turmbau – Physik-Spiel | physikgames</title>
+<meta name="description" content="Stapel die Blöcke so hoch wie möglich. Kostenloses Physik-Spiel im Browser – ohne Download, ohne Anmeldung.">
+<meta property="og:title" content="Turmbau – wie hoch schaffst du es?">
+<meta property="og:description" content="Kostenloses Physik-Spiel im Browser. Tippen, stapeln, nicht umfallen lassen.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="game">
+<div class="game-ui">
+  <a class="pill" href="./">← Spiele</a>
+  <div class="pill score" id="score">0 Blöcke</div>
+  <div class="pill score" id="best">Rekord 0</div>
+</div>
+<div class="overlay show" id="start">
+  <div class="dialog">
+    <h2>Turmbau</h2>
+    <p>Tippe, um den Block fallen zu lassen. Stapel so hoch wie möglich – fällt ein Block runter, ist Schluss.</p>
+    <div class="row"><button class="btn" id="go">Los geht's</button></div>
+  </div>
+</div>
+<div class="overlay" id="over">
+  <div class="dialog">
+    <h2>Eingestürzt!</h2>
+    <div class="big" id="final">0</div>
+    <p id="finalTxt">Blöcke gestapelt</p>
+    <div class="row">
+      <button class="btn" id="again">Nochmal</button>
+      <button class="btn ghost" id="share">Teilen</button>
+    </div>
+    <p class="tip">Macht's Spaß? <a id="tipLink" target="_blank" rel="noopener">Spendier uns einen Kaffee ☕</a></p>
+  </div>
+</div>
+<script src="js/matter.min.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  const { Engine, Render, Runner, Bodies, Body, Composite, Events } = Matter;
+  const DEMO = /[?&]demo=1/.test(location.search);
+  const W = 480;
+  const BASE_W = 200;
+  const BLOCK_H = 34;
+
+  const engine = Engine.create({ positionIterations: 10, velocityIterations: 8 });
+  engine.gravity.y = 1;
+  const render = Render.create({
+    element: document.body,
+    engine,
+    options: {
+      width: innerWidth, height: innerHeight,
+      pixelRatio: Math.min(devicePixelRatio || 1, 2),
+      wireframes: false, background: '#0f1115', hasBounds: true
+    }
+  });
+  const runner = Runner.create();
+
+  let blocks, crane, craneT, score, topY, camTop, state, lastDrop, falling, colorIdx;
+
+  function viewH() { return W * render.canvas.clientHeight / render.canvas.clientWidth; }
+
+  function resize() {
+    render.canvas.width = innerWidth * render.options.pixelRatio;
+    render.canvas.height = innerHeight * render.options.pixelRatio;
+    render.canvas.style.width = innerWidth + 'px';
+    render.canvas.style.height = innerHeight + 'px';
+    render.options.width = innerWidth;
+    render.options.height = innerHeight;
+  }
+  addEventListener('resize', resize);
+
+  function blockWidth() { return Math.max(56, 96 - score * 1.2); }
+
+  function newCrane() {
+    const w = blockWidth();
+    crane = Bodies.rectangle(W / 2, topY - 230, w, BLOCK_H, {
+      isStatic: true, isSensor: true, collisionFilter: { mask: 0 },
+      render: { fillStyle: PG.colors[colorIdx % PG.colors.length] }
+    });
+    crane.blockW = w;
+    Composite.add(engine.world, crane);
+  }
+
+  function reset() {
+    Composite.clear(engine.world, false);
+    blocks = [];
+    score = 0; topY = 0; craneT = Math.random() * 6; colorIdx = 0;
+    camTop = -viewH() * 0.62; falling = null; lastDrop = 0;
+    const base = Bodies.rectangle(W / 2, 30, BASE_W, 60, {
+      isStatic: true, friction: 1, render: { fillStyle: '#2f3542' }
+    });
+    Composite.add(engine.world, base);
+    newCrane();
+    updateUi();
+    setBounds();
+    state = 'play';
+  }
+
+  function updateUi() {
+    document.getElementById('score').textContent = score + (score === 1 ? ' Block' : ' Blöcke');
+    document.getElementById('best').textContent = 'Rekord ' + PG.best('turmbau');
+  }
+
+  function drop() {
+    if (state !== 'play' || falling) return;
+    const p = crane.position;
+    const b = Bodies.rectangle(p.x, p.y, crane.blockW, BLOCK_H, {
+      friction: 0.9, frictionStatic: 1.2, restitution: 0, density: 0.002, chamfer: { radius: 3 },
+      render: { fillStyle: crane.render.fillStyle }
+    });
+    Composite.remove(engine.world, crane);
+    Composite.add(engine.world, b);
+    blocks.push(b);
+    falling = b;
+    lastDrop = engine.timing.timestamp;
+    colorIdx++;
+  }
+
+  function gameOver() {
+    state = 'over';
+    const best = PG.best('turmbau', score);
+    document.getElementById('final').textContent = score;
+    document.getElementById('finalTxt').textContent = (score === 1 ? 'Block' : 'Blöcke') + ' gestapelt · Rekord ' + best;
+    updateUi();
+    if (DEMO) { setTimeout(reset, 1800); return; }
+    setTimeout(() => document.getElementById('over').classList.add('show'), 700);
+  }
+
+  Events.on(engine, 'beforeUpdate', () => {
+    if (state !== 'play') return;
+    const dt = engine.timing.lastDelta || 16.7;
+    craneT += dt * 0.0011 * (1 + Math.min(score, 30) * 0.035);
+    if (crane && !falling) {
+      const amp = W / 2 - 60;
+      Body.setPosition(crane, { x: W / 2 + Math.sin(craneT) * amp, y: topY - 230 });
+      if (DEMO) {
+        const top = blocks.length ? blocks[blocks.length - 1].position.x : W / 2;
+        if (Math.abs(crane.position.x - top) < 4 + Math.random() * 10 && Math.random() < 0.5) drop();
+      }
+    }
+    // lost blocks
+    for (const b of blocks) {
+      if (b.position.y > 260) { gameOver(); return; }
+    }
+    if (falling) {
+      const settled = falling.speed < 0.25 && engine.timing.timestamp - lastDrop > 500;
+      if (settled || engine.timing.timestamp - lastDrop > 2500) {
+        falling = null;
+        score++;
+        topY = Math.min(0, ...blocks.map(b => b.bounds.min.y));
+        updateUi();
+        newCrane();
+      }
+    }
+    const target = topY - 230 - viewH() * 0.18;
+    camTop += (target - camTop) * 0.06;
+    setBounds();
+  });
+  function setBounds() {
+    render.bounds.min.x = 0; render.bounds.max.x = W;
+    render.bounds.min.y = camTop; render.bounds.max.y = camTop + viewH();
+  }
+
+  // rope + height marker
+  Events.on(render, 'afterRender', () => {
+    const ctx = render.context, pr = render.options.pixelRatio;
+    const s = render.canvas.width / W;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (crane && !falling && state === 'play') {
+      const x = crane.position.x * s, y = (crane.position.y - camTop) * s;
+      ctx.strokeStyle = 'rgba(238,241,246,.5)'; ctx.lineWidth = 2 * pr;
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, y - BLOCK_H / 2 * s); ctx.stroke();
+    }
+    const hy = (topY - camTop) * s;
+    if (score > 0) {
+      ctx.setLineDash([6 * pr, 6 * pr]);
+      ctx.strokeStyle = 'rgba(255,204,51,.45)'; ctx.lineWidth = 1.5 * pr;
+      ctx.beginPath(); ctx.moveTo(0, hy); ctx.lineTo(render.canvas.width, hy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#ffcc33'; ctx.font = `700 ${13 * pr}px system-ui, sans-serif`;
+      ctx.fillText((Math.round(-topY / BLOCK_H * 10) / 10).toFixed(1) + ' m', 10 * pr, hy - 6 * pr);
+    }
+    ctx.restore();
+  });
+
+  function onTap(e) {
+    if (e.target.closest && e.target.closest('a,button')) return;
+    e.preventDefault();
+    drop();
+  }
+  addEventListener('pointerdown', onTap, { passive: false });
+  addEventListener('keydown', e => { if (e.code === 'Space') drop(); });
+
+  document.getElementById('tipLink').href = PG.paypal;
+  document.getElementById('go').onclick = () => { document.getElementById('start').classList.remove('show'); reset(); };
+  document.getElementById('again').onclick = () => { document.getElementById('over').classList.remove('show'); reset(); };
+  document.getElementById('share').onclick = () => PG.share('Ich hab ' + score + ' Blöcke gestapelt – schaffst du mehr?');
+
+  resize();
+  state = 'idle';
+  reset(); state = 'idle';
+  if (DEMO) { document.getElementById('start').classList.remove('show'); state = 'play'; }
+  Render.run(render);
+  Runner.run(runner, engine);
+})();
+</script>
+</body>
+</html>

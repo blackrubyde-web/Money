@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chaos-Labor – Physik-Sandbox | physikgames</title>
+<meta name="description" content="Bau Türme, wirf Bomben, dreh die Schwerkraft um. Physik-Sandbox kostenlos im Browser.">
+<meta property="og:title" content="Chaos-Labor – Physik-Sandbox">
+<meta property="og:description" content="Bau Türme, wirf Bomben, dreh die Schwerkraft um.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="game">
+<div class="game-ui">
+  <a class="pill" href="./">← Spiele</a>
+  <div class="pill score" id="count">0 Objekte</div>
+</div>
+<div class="toolbar" id="tools">
+  <button data-tool="box" class="on">▢ Kiste</button>
+  <button data-tool="ball">● Kugel</button>
+  <button data-tool="tri">▲ Dreieck</button>
+  <button data-tool="bomb">💣 Bombe</button>
+  <button data-act="tower">🏗 Turm</button>
+  <button data-act="gravity">⇅ Schwerkraft</button>
+  <button data-act="slowmo">🐢 Zeitlupe</button>
+  <button data-act="clear">✕ Leeren</button>
+</div>
+<script src="js/matter.min.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  const { Engine, Render, Runner, Bodies, Body, Composite, Events, Mouse, MouseConstraint, Query } = Matter;
+  const DEMO = /[?&]demo=1/.test(location.search);
+  const engine = Engine.create({ positionIterations: 8 });
+  const render = Render.create({
+    element: document.body, engine,
+    options: { width: innerWidth, height: innerHeight, pixelRatio: Math.min(devicePixelRatio || 1, 2),
+      wireframes: false, background: '#0f1115' }
+  });
+  let W = innerWidth, H = innerHeight, walls = [], tool = 'box', blasts = [];
+
+  function buildWalls() {
+    Composite.remove(engine.world, walls);
+    const o = { isStatic: true, render: { fillStyle: '#2f3542' } };
+    walls = [
+      Bodies.rectangle(W / 2, H + 30, W * 3, 60, o),
+      Bodies.rectangle(W / 2, -30, W * 3, 60, o),
+      Bodies.rectangle(-30, H / 2, 60, H * 3, o),
+      Bodies.rectangle(W + 30, H / 2, 60, H * 3, o)
+    ];
+    Composite.add(engine.world, walls);
+  }
+  function resize() {
+    W = innerWidth; H = innerHeight;
+    const pr = render.options.pixelRatio;
+    render.canvas.width = W * pr; render.canvas.height = H * pr;
+    render.canvas.style.width = W + 'px'; render.canvas.style.height = H + 'px';
+    render.options.width = W; render.options.height = H;
+    buildWalls();
+  }
+  addEventListener('resize', resize);
+
+  function dynamicBodies() { return Composite.allBodies(engine.world).filter(b => !b.isStatic); }
+  function count() { document.getElementById('count').textContent = dynamicBodies().length + ' Objekte'; }
+
+  function spawn(kind, x, y, size) {
+    size = size || 22 + Math.random() * 22;
+    const opts = { restitution: 0.25, friction: 0.6, render: { fillStyle: PG.pick(PG.colors) } };
+    let b;
+    if (kind === 'ball') b = Bodies.circle(x, y, size * 0.6, { ...opts, restitution: 0.6 });
+    else if (kind === 'tri') b = Bodies.polygon(x, y, 3, size * 0.75, opts);
+    else b = Bodies.rectangle(x, y, size * 1.3, size, { ...opts, chamfer: { radius: 3 } });
+    if (dynamicBodies().length > 350) Composite.remove(engine.world, dynamicBodies()[0]);
+    Composite.add(engine.world, b); count();
+    return b;
+  }
+
+  function bomb(x, y) {
+    blasts.push({ x, y, r: 10, life: 1 });
+    for (const b of dynamicBodies()) {
+      const dx = b.position.x - x, dy = b.position.y - y;
+      const d = Math.hypot(dx, dy);
+      if (d < 260) {
+        const f = (1 - d / 260) * 0.09 * b.mass;
+        Body.applyForce(b, b.position, { x: dx / (d || 1) * f, y: dy / (d || 1) * f - 0.02 * b.mass });
+        Body.setAngularVelocity(b, (Math.random() - 0.5) * 0.6);
+      }
+    }
+  }
+
+  function tower(cx) {
+    cx = cx || W / 2;
+    const bw = Math.min(56, W / 10), bh = 26, cols = 4, rows = Math.min(14, Math.floor((H * 0.6) / bh));
+    const color = PG.pick(PG.colors);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const b = Bodies.rectangle(cx + (c - (cols - 1) / 2) * bw, H - bh / 2 - r * bh - 1, bw - 1, bh - 1, {
+        friction: 0.8, restitution: 0.05, render: { fillStyle: (r + c) % 2 ? color : '#eef1f6' }, chamfer: { radius: 2 }
+      });
+      Composite.add(engine.world, b);
+    }
+    count();
+  }
+
+  // mouse drag
+  const mouse = Mouse.create(render.canvas);
+  const mc = MouseConstraint.create(engine, { mouse, constraint: { stiffness: 0.2, render: { visible: false } } });
+  Composite.add(engine.world, mc);
+  render.mouse = mouse;
+
+  render.canvas.addEventListener('pointerdown', e => {
+    const p = { x: e.clientX, y: e.clientY };
+    const hit = Query.point(dynamicBodies(), p);
+    if (tool === 'bomb') { bomb(p.x, p.y); return; }
+    if (hit.length) return; // drag existing
+    spawn(tool, p.x, p.y);
+  });
+
+  document.getElementById('tools').addEventListener('click', e => {
+    const btn = e.target.closest('button'); if (!btn) return;
+    if (btn.dataset.tool) {
+      tool = btn.dataset.tool;
+      document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b === btn));
+    } else if (btn.dataset.act === 'tower') tower(W * (0.3 + Math.random() * 0.4));
+    else if (btn.dataset.act === 'gravity') { engine.gravity.y *= -1; btn.classList.toggle('on', engine.gravity.y < 0); }
+    else if (btn.dataset.act === 'slowmo') { engine.timing.timeScale = engine.timing.timeScale < 1 ? 1 : 0.25; btn.classList.toggle('on', engine.timing.timeScale < 1); }
+    else if (btn.dataset.act === 'clear') { Composite.remove(engine.world, dynamicBodies()); count(); }
+  });
+
+  Events.on(render, 'afterRender', () => {
+    const ctx = render.context, pr = render.options.pixelRatio;
+    ctx.save(); ctx.setTransform(pr, 0, 0, pr, 0, 0);
+    for (const b of blasts) {
+      b.r += 14; b.life -= 0.05;
+      ctx.globalAlpha = Math.max(0, b.life);
+      ctx.strokeStyle = '#ffcc33'; ctx.lineWidth = 6 * b.life + 1;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.stroke();
+    }
+    blasts = blasts.filter(b => b.life > 0);
+    ctx.restore();
+    if (!dynamicBodies().length) {
+      ctx.save(); ctx.setTransform(pr, 0, 0, pr, 0, 0);
+      ctx.fillStyle = '#596275'; ctx.textAlign = 'center'; ctx.font = '600 16px system-ui, sans-serif';
+      ctx.fillText('Tippe irgendwo hin, um etwas zu erschaffen', W / 2, H / 2);
+      ctx.restore();
+    }
+  });
+
+  // demo loop for recordings: tower -> slowmo bomb -> rain
+  if (DEMO) {
+    document.getElementById('tools').style.display = 'none';
+    const seq = async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      for (;;) {
+        Composite.remove(engine.world, dynamicBodies());
+        engine.timing.timeScale = 1; engine.gravity.y = 1;
+        tower(W * 0.32); tower(W * 0.68);
+        await wait(2200);
+        for (let i = 0; i < 40; i++) { spawn(PG.pick(['ball', 'box', 'tri']), 40 + Math.random() * (W - 80), 40); await wait(50); }
+        await wait(1500);
+        engine.timing.timeScale = 0.3;
+        bomb(W / 2, H - 40);
+        await wait(3500);
+        engine.timing.timeScale = 1;
+        await wait(1200);
+        engine.gravity.y = -1; await wait(1800);
+        engine.gravity.y = 1; await wait(2200);
+      }
+    };
+    setTimeout(seq, 300);
+  }
+
+  resize(); count();
+  Render.run(render); Runner.run(Runner.create(), engine);
+})();
+</script>
+</body>
+</html>
