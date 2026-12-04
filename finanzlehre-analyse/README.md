@@ -20,6 +20,7 @@ und derselben Skript-Logik produzieren wie der Kanal @finanzlehre (47k Follower 
 | [05-master-prompt.md](05-master-prompt.md) | **Der eine Prompt** (Thema rein → Faktenblatt, Skript, scene_plan.json, Sprecher, Post-Text, QA) |
 | [06-beispiel-komplettpaket.md](06-beispiel-komplettpaket.md) | Ein vollständig durchgespieltes Beispiel-Ergebnis des Master-Prompts |
 | [07-prompt-eigener-charakter.md](07-prompt-eigener-charakter.md) | **Der genaue Prompt mit eigenem Charakter**: Charakter-Bibel (einmalig) + Video-Prompt mit Sekunde-für-Sekunde-Drehbuch und Bild-Prompts |
+| [08-upgrade-prompt-bestehender-chat.md](08-upgrade-prompt-bestehender-chat.md) | Upgrade-Prompt zum Einfügen in einen bestehenden Produktions-Chat |
 | [skill/finanzlehre-video-format/SKILL.md](skill/finanzlehre-video-format/SKILL.md) | Als Claude-Skill installierbar (`.claude/skills/`) |
 | [transkripte/](transkripte/) | Rekonstruierte Original-Skripte mit Zeitmarken und Bildbeschreibung |
 | [daten/videos.csv](daten/videos.csv) | Alle 136 Videos mit Kennzahlen |
