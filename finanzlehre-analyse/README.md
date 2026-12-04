@@ -19,13 +19,14 @@ und derselben Skript-Logik produzieren wie der Kanal @finanzlehre (47k Follower 
 | [04-skills-und-pipeline.md](04-skills-und-pipeline.md) | Die 12 Skills, die Claude braucht, + Produktions-Pipeline + passende vorhandene Skills |
 | [05-master-prompt.md](05-master-prompt.md) | **Der eine Prompt** (Thema rein → Faktenblatt, Skript, scene_plan.json, Sprecher, Post-Text, QA) |
 | [06-beispiel-komplettpaket.md](06-beispiel-komplettpaket.md) | Ein vollständig durchgespieltes Beispiel-Ergebnis des Master-Prompts |
+| [07-prompt-eigener-charakter.md](07-prompt-eigener-charakter.md) | **Der genaue Prompt mit eigenem Charakter**: Charakter-Bibel (einmalig) + Video-Prompt mit Sekunde-für-Sekunde-Drehbuch und Bild-Prompts |
 | [skill/finanzlehre-video-format/SKILL.md](skill/finanzlehre-video-format/SKILL.md) | Als Claude-Skill installierbar (`.claude/skills/`) |
 | [transkripte/](transkripte/) | Rekonstruierte Original-Skripte mit Zeitmarken und Bildbeschreibung |
 | [daten/videos.csv](daten/videos.csv) | Alle 136 Videos mit Kennzahlen |
 
 ## Schnellstart
 1. Eigenes Maskottchen + Kanalnamen festlegen (die Eule „finanzlehre" ist eine fremde Marke – Format übernehmen, nicht die Figur).
-2. `05-master-prompt.md` kopieren, `THEMA`, `DATUM`, `MASKOTTCHEN` ausfüllen.
+2. Mit Prompt 1 aus `07-prompt-eigener-charakter.md` die Charakter-Bibel erstellen, dann pro Video Prompt 2 mit `THEMA` und `DATUM` ausfüllen.
 3. Für das Rendern: Pipeline aus `04-skills-und-pipeline.md` (Remotion + TTS mit Timestamps).
 
 ## Grenzen der Analyse
