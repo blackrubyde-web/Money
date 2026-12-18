@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Gebetswürfel – Kärtchen-Vorlage</title>
+<style>
+  /* Auf A4 mit 100 % (ohne "An Seite anpassen") drucken.
+     Jedes Feld = 70 x 70 mm Papier. Im Würfel sichtbar sind die inneren 68 x 68 mm,
+     also Text innerhalb des gepunkteten Rahmens (62 x 62 mm) halten.
+     Texte direkt im Browser anklicken und überschreiben, dann drucken. */
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Georgia, "Times New Roman", serif; color: #3b2f22; background: #e9e6df; }
+  .page { width: 210mm; height: 297mm; padding: 18mm 25mm; background: #fff; margin: 0 auto;
+          display: grid; grid-template-columns: 70mm 70mm; grid-auto-rows: 70mm; gap: 14mm 20mm;
+          justify-content: center; align-content: start; }
+  .card { position: relative; width: 70mm; height: 70mm; outline: 0.2mm dashed #999; }
+  .card::before { content: ""; position: absolute; inset: 4mm; border: 0.15mm dotted #ccc; pointer-events: none; }
+  .inner { position: absolute; inset: 4mm; display: flex; flex-direction: column; align-items: center;
+           justify-content: center; text-align: center; padding: 2mm; }
+  .cross { font-size: 7mm; color: #b89a5a; line-height: 1; margin-bottom: 3mm; font-family: serif; }
+  .t { font-size: 4.1mm; white-space: nowrap; line-height: 1.38; font-style: italic; outline: none; }
+  .t:focus { background: #fffbe6; }
+  .hint { width: 210mm; margin: 0 auto; padding: 4mm 25mm 0; font: 12px/1.4 system-ui, sans-serif; color: #555; }
+  @media print { body { background: #fff; } .hint { display: none; } .card::before { border-color: transparent; } }
+</style>
+</head>
+<body>
+<p class="hint">Text anklicken und ändern → Drucken (A4, Skalierung 100 %). Gestrichelt ausschneiden (70 × 70 mm),
+laminieren, Folie auf 76 × 76 mm zuschneiden (3 mm geschlossener Rand rundum). Der gepunktete Hilfsrahmen wird nicht gedruckt.</p>
+<div class="page">
+  <div class="card"><div class="inner"><div class="cross">✝</div><div class="t" contenteditable>Komm, Herr Jesus,<br>sei du unser Gast,<br>und segne, was du<br>uns bescheret hast.<br>Amen.</div></div></div>
+  <div class="card"><div class="inner"><div class="cross">✝</div><div class="t" contenteditable>Alle guten Gaben,<br>alles, was wir haben,<br>kommt, o Gott, von dir.<br>Wir danken dir dafür.<br>Amen.</div></div></div>
+  <div class="card"><div class="inner"><div class="cross">✝</div><div class="t" contenteditable>Jedes Tierlein hat sein Essen,<br>jedes Blümlein trinkt von dir.<br>Hast auch unser nicht vergessen,<br>lieber Gott, wir danken dir.<br>Amen.</div></div></div>
+  <div class="card"><div class="inner"><div class="cross">✝</div><div class="t" contenteditable>Aller Augen warten<br>auf dich, Herr,<br>und du gibst ihnen<br>ihre Speise<br>zur rechten Zeit.<br><span style="font-size:3.4mm">Psalm 145,15</span></div></div></div>
+  <div class="card"><div class="inner"><div class="cross">✝</div><div class="t" contenteditable>Danket dem Herrn,<br>denn er ist freundlich,<br>und seine Güte<br>währet ewiglich.<br><span style="font-size:3.4mm">Psalm 136,1</span></div></div></div>
+  <div class="card"><div class="inner"><div class="cross">✝</div><div class="t" contenteditable>Segne, Vater, diese Speise,<br>uns zur Kraft<br>und dir zum Preise.<br>Amen.</div></div></div>
+</div>
+</body>
+</html>
