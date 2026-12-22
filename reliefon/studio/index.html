@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Reliefon Plattenstudio</title>
+<meta name="claude:search" content="Interaktives 3D-Modell des Reliefon, eines rein mechanischen Plattenspielers für Formen zum 3D-Drucken. Man dreht die rote Scheibe, 49 Stifte heben sich zu Bildern, und im Editor malt man eigene Filme aus acht Bildern und lädt die passende Platte als STL. Gelbe Plakatseite mit Druckzeiten, Farbwechseln und Zusammenbau. Auch: Pin-Display, Kurvenscheibe, Daumenkino.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffc629,#4d3900);--ink:light-dark(#1d1e23,#fff1c9);--dk:light-dark(#1d1e23,#17181c);--on:#fff1c9;--red:#d8372a;--pan:light-dark(#fff1c9,#2b2000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2{font:700 clamp(32px,5vw,52px)/1.05 Unbounded,system-ui,sans-serif;margin:0 0 12px;letter-spacing:-.02em}h2{font-size:clamp(24px,3.4vw,36px)}h3{font-size:18px;margin:0 0 4px}p{margin:0 0 12px;max-width:66ch}
+button,.f{font:600 16px/1.2 Figtree,system-ui,sans-serif;min-height:44px;padding:9px 16px;border-radius:22px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}
+button[aria-pressed=true],.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}.dark button[aria-pressed=true],.dark .p{background:var(--on);color:#1d1e23;border-color:var(--on)}
+button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=text]{font:16px Figtree,system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--on);background:#0003;color:var(--on);width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#hero{padding-bottom:22px}#hero .kopf{display:grid;grid-template-columns:auto minmax(0,46ch);justify-content:space-between;gap:8px 32px;align-items:end}
+#buehne{position:relative;height:min(64vh,640px);min-height:340px;margin:0 calc(-1*max(5vw,16px))}#c{display:block;width:100%;height:100%;touch-action:none;cursor:grab}#c.zieh{cursor:grabbing}
+#lade{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;pointer-events:none}
+.dark{background:var(--dk);color:var(--on)}
+.ed{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+#g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;touch-action:none;user-select:none;-webkit-user-select:none}#g button{all:unset;aspect-ratio:1;border-radius:5px;cursor:crosshair;position:relative;box-sizing:border-box}#g button:focus-visible{outline:3px solid #fff}#g .x::after{content:"";position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:50%;background:#1d1e23;border:2px solid #fff}
+#b{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:0 0 18px}#b button{padding:4px;border-radius:8px;border:2px solid #fff3;min-height:0}#b button[aria-pressed=true]{background:none;border-color:var(--on)}#b i{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}#b i i{aspect-ratio:1;display:block}
+#h button{display:flex;gap:8px;align-items:center}#h i{width:18px;height:18px;border-radius:4px;border:1px solid #0006}
+.block{margin-bottom:22px}label{display:block;font-weight:600;margin-bottom:6px}.kl{font-size:15px;opacity:.9}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:10px 10px 10px 0;border-bottom:2px solid color-mix(in srgb,var(--ink) 25%,transparent);vertical-align:top}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.zw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(24px,4vw,56px)}
+.st{position:relative;height:190px;display:flex;flex-direction:column;border-radius:10px;overflow:hidden;color:#1d1e23}.st div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 14px;font-weight:600;font-size:15px}
+ol{padding-left:1.3em;margin:0}li{margin-bottom:9px}
+@media(max-width:760px){#hero .kopf,.ed{grid-template-columns:minmax(0,1fr)}#buehne{height:56vh}#b{grid-template-columns:repeat(4,minmax(0,1fr))}table{font-size:14px}}
+</style></head><body>
+<section class="band" id="hero"><div class="in">
+<div class="kopf"><h1>Reliefon</h1><p>Der Plattenspieler für Formen. Dreh die rote Platte oder das Kurbelrad: 49 Stifte tasten die Rillen ab und heben sich zu Bildern. Ohne Strom.</p></div>
+<div id="buehne"><canvas id="c" tabindex="0" aria-label="3D-Modell. Pfeiltasten links und rechts drehen ein Bild weiter."></canvas><div id="lade" role="status">Gerät wird geladen …</div></div>
+<div class="row" style="justify-content:space-between"><div class="row" id="pl" role="group" aria-label="Platte auflegen"></div>
+<div class="row"><button id="zur" aria-label="Ein Bild zurück">Zurück</button><button id="spiel" class="p">Pause</button><button id="vor" aria-label="Ein Bild weiter">Weiter</button><button id="ton" aria-pressed="false">Klick-Ton</button><button id="expl" aria-pressed="false">Aufklappen</button></div></div>
+<p class="kl" style="margin:12px 0 0"><span id="stand"></span> Auf der Platte ziehen zum Scratchen, daneben ziehen zum Umrunden.</p>
+</div></section>
+<section class="band dark" id="studio"><div class="in"><h2>Presse deine eigene Platte</h2><p>Acht Bilder, je 7 × 7 Stifte, je 0 bis 8 mm hoch. Was du malst, läuft oben sofort im Modell. Am Ende lädst du die druckfertige Platte.</p>
+<div id="b" role="group" aria-label="Bild wählen"></div>
+<div class="ed"><div><div id="g" role="group" aria-label="Höhen im gewählten Bild"></div><p class="kl" id="hin" style="margin-top:12px" role="status"></p></div>
+<div><div class="block"><label id="hl">Stifthöhe</label><div class="row" id="h" role="group" aria-labelledby="hl"></div></div>
+<div class="block"><label for="wort">Wort eintippen, bis zu 8 Zeichen</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="wort" maxlength="8" placeholder="SERVUS!" autocomplete="off"><button id="wgo">Setzen</button></div></div>
+<div class="block"><label>Bearbeiten</label><div class="row"><button id="un">Rückgängig</button><button id="kop">Voriges Bild kopieren</button><button id="inv">Umkehren</button><button id="leer">Bild leeren</button><button id="vy">YALLA laden</button><button id="va">ARCADE laden</button></div></div>
+<div class="block"><label>Mitnehmen</label><div class="row"><button class="p" id="stl" hidden>Platte als STL laden</button><button id="js" hidden>Film sichern</button><button id="cp">Film kopieren</button><span class="f" style="position:relative;overflow:hidden">Film öffnen<input type="file" id="auf" accept=".json" aria-label="Film öffnen" style="position:absolute;inset:0;opacity:0;cursor:pointer"></span></div><p class="kl" id="mel" role="status" style="margin-top:10px"></p></div></div></div></div></section>
+<section class="band"><div class="in zw"><div><h2>Drucken auf dem P1S</h2>
+<table><thead><tr><th>Teil</th><th>Farbe</th><th class="n">Gramm</th><th class="n">Zeit</th></tr></thead><tbody id="dt"></tbody></table>
+<p class="kl" style="margin-top:12px">Alles PLA, 0,4-mm-Düse, 0,2-mm-Schichten, keine Stützen. 2 Wände, 12 % Füllung, Kurbelrad 60 %, Stifte 100 % und mit 3 mm Brim. Gerechnet mit PrusaSlicer und einem P1S-ähnlichen Profil. Bambu Studio wird andere Zeiten zeigen.</p></div>
+<div><h2>Drei Filamentwechsel färben alle Stifte</h2><p>Die Köpfe liegen unten auf dem Bett. Ein Stift, der steigt, zeigt erst Gelb, dann Orange, dann Rot. Das geht mit AMS oder von Hand mit Pause.</p>
+<div class="st" id="st" aria-label="Farbschichten vom Druckbett aufwärts"></div></div></div></section>
+<section class="band" style="background:var(--pan)"><div class="in zw"><div><h2>Zusammenbau, ohne Schrauben</h2><ol>
+<li>Jeden Stift trocken in seinem Loch der Kassette prüfen. Er muss durch sein Eigengewicht fallen. Sonst mit 5-mm-Bohrer von Hand nachgehen.</li><li>Stiftschäfte und Rillen mit Kerzenwachs oder Trockenschmierstoff (PTFE) einreiben. Das ist Pflicht, kein Extra.</li><li>Platte auf die Mitte legen und eindrehen, bis die Feder im Rand klickt.</li><li>Kurbelrad auf den kleinen Zapfen am Sockel stecken. Es greift über den Plattenrand, darum zum Plattenwechsel zuerst abziehen.</li><li>Kassette auf die drei Säulen setzen.</li><li>Stifte von oben einstecken. Jeder gehört an genau einen Platz: Seine Kennung A1 bis G7 steht unter dem Kopf und in der Zelle.</li><li>Kurbeln. Eine Umdrehung ist ein Bild, acht sind der ganze Film.</li></ol></div>
+<div><h2>Was geprüft ist und was nicht</h2><p><strong>Am Rechner geprüft:</strong> Alle Körper sind geschlossen. Keine der drei Platten schneidet über eine volle Umdrehung einen der 49 Stifte. Die Zähne haben rundum 0,28 mm Luft. In der Kraftsimulation lief ein Stift bei Reibwert 0,3 und 0,4 in allen 24 Fällen sauber.</p><p><strong>Grenze:</strong> Ab Reibwert 0,5 klemmt er in der Simulation. Darum das Wachs.</p><p><strong>Noch offen:</strong> Gedruckt hat das Gerät noch niemand. Druck zuerst die Laufprobe mit Stift D4 aus dem Dateipaket. Das dauert rund 34 Minuten und zeigt dir, ob die Passung auf deinem P1S stimmt.</p><p>Die Stifte nahe der Mitte fahren auf kurzen Rillen und schaffen harte Wechsel nicht ganz. Im Editor tragen sie dann einen Punkt.</p></div></div></section>
+<script src="three.min.js"></script><script src="kern.js"></script><script src="app.js"></script>
+</body></html>
