@@ -1,7 +1,7 @@
 # KNOSPE – der Drehturm mit 12 Schubladen
 
 Deckel gegen den Uhrzeigersinn drehen: sechs Schubladen fahren gleichzeitig heraus. Im Uhrzeigersinn: die anderen sechs. In der Mitte ist alles zu.
-Durchmesser 160 mm, Höhe 137 mm. Jede Schublade fährt 41 mm heraus, etwa drei Viertel ihrer Fläche liegen dann frei.
+Durchmesser 160 mm, Höhe 139 mm. Jede Schublade fährt 41 mm heraus, etwa drei Viertel ihrer Fläche liegen dann frei.
 Für Schrauben, Düsen, Batterien, Speicherkarten, Schmuck. Kein Kleber, keine gekauften Schrauben.
 
 **Noch nicht gedruckt.** Alles hier ist am Rechner entworfen und geprüft. Lass jemanden mit Erfahrung draufschauen, bevor du es benutzt. Wegen der kleinen Gleiter nichts für Kleinkinder.
