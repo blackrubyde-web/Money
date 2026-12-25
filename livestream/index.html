@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Glimm – Livestream-Simulator</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="description" content="Livestream-Simulator mit erfundenem Publikum. Nichts wird übertragen.">
+<meta name="theme-color" content="#10241f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glimm">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="setup">
+
+<div id="stage" aria-hidden="true">
+  <video id="cam" playsinline muted autoplay></video>
+  <img id="still" alt="" hidden>
+</div>
+
+<main id="setup">
+  <header><img src="icon.svg" alt="" width="52" height="52"><h1>Glimm</h1></header>
+  <p class="lead">Dein Livestream mit erfundenem Publikum. Nichts wird übertragen, alles bleibt auf deinem Handy.</p>
+  <form id="form">
+    <label for="name">Dein Name</label>
+    <input id="name" maxlength="24" autocomplete="off" placeholder="z. B. Mika">
+    <label for="topic">Titel des Streams</label>
+    <input id="topic" maxlength="50" autocomplete="off" placeholder="z. B. Fragerunde am Abend">
+    <fieldset>
+      <legend>Zuschauer</legend>
+      <div class="pair">
+        <div><label for="min">von</label><input id="min" type="number" inputmode="numeric" min="1" max="9999999"></div>
+        <div><label for="max">bis</label><input id="max" type="number" inputmode="numeric" min="1" max="9999999"></div>
+      </div>
+    </fieldset>
+    <label for="speed">Kommentare</label>
+    <select id="speed">
+      <option value="0.5">Ruhig</option><option value="1">Lebhaft</option><option value="2.2">Sehr schnell</option>
+    </select>
+    <label for="source">Bild</label>
+    <select id="source">
+      <option value="user">Frontkamera</option><option value="environment">Rückkamera</option><option value="file">Eigenes Video oder Foto</option>
+    </select>
+    <input id="file" type="file" accept="video/*,image/*" aria-label="Video oder Foto auswählen" hidden>
+    <details>
+      <summary>Eigene Kommentare</summary>
+      <label for="own">Ein Kommentar pro Zeile. Sie werden unter die anderen gemischt.</label>
+      <textarea id="own" rows="4"></textarea>
+    </details>
+    <p id="error" role="alert"></p>
+    <button class="go" id="start">Stream starten</button>
+  </form>
+  <p class="tip" id="install"></p>
+</main>
+
+<section id="live" aria-label="Livestream" hidden>
+  <div class="top">
+    <div class="who"><b id="who"></b><span id="what"></span></div>
+    <button id="end">Beenden</button>
+  </div>
+  <div class="meter">
+    <strong id="count"></strong><span>schauen zu</span>
+    <svg id="wave" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+    <small><time id="clock">00:00</time> · Simulation</small>
+  </div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <p id="note" role="status"></p>
+  <div class="bottom">
+    <ol id="chat"></ol>
+    <form id="say">
+      <input id="msg" maxlength="140" autocomplete="off" enterkeyhint="send" placeholder="Nachricht" aria-label="Nachricht">
+      <button>Senden</button>
+    </form>
+    <div class="tools">
+      <button id="flip" aria-label="Kamera drehen">Drehen</button>
+      <button id="hype">Jubel</button>
+      <button id="ask">Frage</button>
+      <button id="hide">Ausblenden</button>
+    </div>
+  </div>
+</section>
+
+<section id="done" hidden>
+  <h2>Stream beendet</h2>
+  <p class="big" id="peak"></p><p>Zuschauer in der Spitze</p>
+  <dl><div><dt>Dauer</dt><dd id="dur"></dd></div><div><dt>Kommentare</dt><dd id="ncom"></dd></div><div><dt>Funken</dt><dd id="nfx"></dd></div></dl>
+  <p>Publikum und Zahlen waren simuliert.</p>
+  <button class="go" id="again">Neuer Stream</button>
+</section>
+
+<script src="crowd.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

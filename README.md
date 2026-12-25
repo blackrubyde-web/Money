@@ -9,3 +9,12 @@ Kostenlose Physik-Spiele im Browser (Turmbau, Kugelfall, Chaos-Labor), finanzier
 - `tools/schedule-tiktok.py` – plant TikTok-Posts über bundle.social
 
 Jedes Spiel hat einen Autopilot-Modus: `turmbau.html?demo=1` usw.
+
+## Glimm (Livestream-Simulator)
+
+`livestream/` – eigenständige Web-App (PWA) für iPhone und Android: echtes Kamerabild, erfundenes Publikum. Nichts wird übertragen.
+
+- Kamera und Installation brauchen https (oder localhost)
+- Namen und Kommentare stehen in `livestream/crowd.js`
+- Test: `node tools/test-livestream.js [Screenshot-Ordner]`
+- Wird von `deploy.sh` nicht mit hochgeladen
