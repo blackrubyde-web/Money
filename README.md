@@ -17,4 +17,4 @@ Jedes Spiel hat einen Autopilot-Modus: `turmbau.html?demo=1` usw.
 - Kamera und Installation brauchen https (oder localhost)
 - Namen und Kommentare stehen in `livestream/crowd.js`
 - Test: `node tools/test-livestream.js [Screenshot-Ordner]`
-- Wird von `deploy.sh` nicht mit hochgeladen
+- Live: https://glimm-live.pages.dev (hochladen mit `./deploy.sh livestream glimm-live`)
